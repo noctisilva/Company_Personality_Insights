@@ -10,7 +10,7 @@ config (see [03](03-GAMECONFIG.md)) and is expected to be tuned in playtests.
 2. **One input, deep rhythm.** Hold = climb, release = dive. Everything else is positioning.
 3. **Hunger is the clock.** The reindeer energy meter converts "safe flying" into a constant pull toward risk.
 4. **Instant retry.** Death to next run in under 400 ms of player intent; no loading, no menus in the way.
-5. **Slapstick over spectacle.** Every event gets an exaggerated reaction (face, squash, onomatopoeia, sound).
+5. **Cool, with punchy reactions.** Santa is a confident speed-demon in permanent aviator sunglasses and the reindeer is a cute chibi sidekick; every event still gets a readable reaction (mouth, brow, lens glint, body squash, onomatopoeia, sound), but the humour is deadpan-cool, with slapstick reserved for crashes and exhaustion.
 
 ## 2. Presentation constraints
 
@@ -54,7 +54,7 @@ The state graph itself is data (`flow` in the config), handlers are engine-provi
   - Target: ~4.5 s from summit to lip; arrival speed 330–400 px/s.
 - **Juice:** continuous snow spray (pixelfx-style emitters from the runners, density scales with speed), speed lines
   begin above 250 px/s, sprite-stacked sleigh yaw wobbles over bumps, camera micro-shake scales with speed, Santa's
-  face escalates from grin to full scream.
+  face escalates from a confident smirk to a wide-open "yeeeah!" shout (sunglasses stay on).
 - **Launch beat (at the lip):** hit-stop 70 ms (render holds the impact frame while sim time scale = 0),
   white-flash-to-ink frame, 6 px shake decaying over 0.35 s, camera zoom-out 1.0 -> 0.85 over 0.6 s (positions scale,
   sprites do not resample), radial pixel burst, giant skewed **"WHOOSH!"** popup, "sleigh whoosh" SFX.
@@ -113,7 +113,7 @@ Pause: on-screen button (top-right, inside safe area), `Esc`/`P`, or app blur. M
 
 - `REINDEER ENERGY` 0–100, starts at 100 when hooked.
 - Drain: `4.0/s` at flight start -> `6.5/s` at 1,500 m; x1.15 while thrust held; x3 while skimming the ground.
-- **Low** (< 25%): bar flashes red at 4 Hz, reindeer portrait pants, sweat-drop sprites arc off its head, a heartbeat
+- **Low** (< 25%): bar flashes red at 4 Hz, reindeer portrait switches to the worried face, sweat-drop sprites arc off its head, a heartbeat
   blip SFX and a faint red vignette; at < 10% a rhythmic "!" pulse appears over the portrait.
 - **Food** (all pickups also feed combo): star-carrot +18, golden hay bundle +30, magic treat +55 (rare, glows).
   Collect -> "CHOMP!" popup, reindeer portrait chews (2-frame), pixel hearts + sparkles burst, chomp SFX, 30 ms hit-stop.
@@ -236,15 +236,23 @@ ever-more-comical faces (portrait cycles: panic -> "oh no" -> dizzy). Lands with
 
 ## 11. Character & animation design (Santa and reindeer)
 
-**Santa (part-rig, physics-secondary):** body, head (bulging pop-out eyes with spring-lagging pupils), crooked oversized aviator goggles
-(rotates independently, bobbing), wide mouth with a flapping tongue (mouth opens with speed, laughs on collect, screams on dive),
-**beard** as a 6-link verlet chain trailing against the airflow, **hat** (2-link spring chain with bobble) with lag.
-- Squash and stretch on: ramp launch (stretch 1.25 along velocity), thrust start (1.1 stretch), ceiling bonk (0.7 squash), chomp (reindeer 1.15 bump).
-- Speed jitter: above ~330 px/s the sleigh and Santa get +/-1 px per-frame offset (deterministic, seeded) and Santa's mouth stays wide-open.
-- Expressions (portrait set): `grin, laugh, scream, goggle-eyes, panic, dizzy, smug, sweat`.
+**Design brief: cool Santa, cute chibi reindeer.** Santa is a swaggering, slightly-cocky speed pilot, not a bug-eyed goof. The reindeer is the "cute one" of the duo, so the team reads as cool driver + adorable engine.
 
-**Reindeer:** glowing red nose (additive glow circle with cheap 2-step pixel halo), antlers, mane physics, galloping 4-frame flight loop, chewing 2-frame,
-sweat-drop pixels at low energy, tongue-out pant, and a "retreat" zoom pose.
+**Santa (part-rig, physics-secondary):**
+- **Always-on aviator sunglasses (never removed):** teardrop gold-frame aviators with dark mirrored gradient lenses (indigo -> teal -> hot-pink horizon band), a 1 px bridge, and a sliding 2-frame lens glint. They sit straight (not crooked) and stay on his face in *every* state, including crashes and exhaustion (they may crack or flash, but never fall off). Because his eyes are always hidden, **emotion is carried by the brows above the frames, the mouth, the beard and the lens content** (glint, spiral when dizzy, "!" when startled, sweat bead at the temple).
+- Head: proportional, slightly square-jawed, rosy cheeks, bushy brows, a short confident mouth. **No bulging eyes, no pop-out pupils, no flapping tongue.**
+- Mouth frames: `smirk` (default), `grin`, `open-cheer` (boosts/collects), `shout` (dives, wide but still controlled), `grit` (low energy), `wobble` (dizzy). Mouth opens slightly with speed; no screaming.
+- **Beard:** a 6-link verlet chain trailing against the airflow. **Hat:** 2-link spring chain with bobble, lagging. **Scarf tail** (optional, 3-link) adds secondary motion.
+- Squash and stretch is toned down for Santa: ramp launch (stretch 1.15 along velocity), thrust start (1.06), ceiling bonk (0.8 squash); the *sleigh* and *reindeer* carry the larger cartoon deformation (chomp bump 1.15).
+- Speed jitter: above ~330 px/s the sleigh and Santa get +/-1 px per-frame offset (deterministic, seeded); Santa leans into the wind (hat and beard streaming flat).
+- Expressions (portrait set, all with sunglasses on): `smirk, grin, cheer, shout, determined, surprised (brows up, "!" lens), grit-sweat, dizzy (spiral lens), crashed (cracked lens, ink-black eye, still smirking)`.
+
+**Reindeer (chibi):**
+- **Proportions:** roughly 2-heads-tall: an oversized round head (~60% of body height), a tiny rounded body, short stubby legs and a puffy tail tuft. About 24x22 px in flight (vs. Santa's sleigh at ~40x22).
+- **Face:** large soft eyes (2x3 px dark ovals with a 1 px white highlight dot and a lighter lower rim), tiny blush cheeks (2 px pink), a small muzzle with a **big glowing red nose** (additive glow circle with a 2-step pixel halo that pulses), tiny smile; fluffy cream-coloured chest/cheek tuft.
+- Antlers: short, slightly rounded and sparkly-tipped (not spiky), with a tiny bell or ribbon on one antler; fluffy mane tuft (2-link spring).
+- Animation: bouncy 4-frame gallop with ears flopping (2-link spring), chewing 2-frame (puffed cheeks), sparkly eyes when fed, wobbly-lip sad face and sweat drops when low on energy (with a worried "~" brow), blushing cute pant (tiny tongue only here) when exhausted, and a determined little zoom pose in the retreat (comic puff-cloud trail).
+- Portrait states (32x32): `happy, chewing, worried, exhausted, retreat`.
 
 ## 12. Meta: persistence and settings
 
@@ -261,6 +269,6 @@ Music, skins/unlocks, daily challenges, online leaderboards, multiple variation 
 - No rings-scatter-on-hit, no spin-dash, no blue speedster; no lasers/missiles/coins/zappers layout from Jetpack-style games.
 - The glowing red-nosed reindeer is an **original character** (working name **"Nutmeg"**) with its own design;
   avoid any resemblance to specific copyrighted holiday-special characters and do not use the name "Rudolph". Santa Claus, reindeer and
-  sleigh as archetypes are public-domain folklore; our look (goggles, goofy face, wooden-and-gold sleigh) is original.
+  sleigh as archetypes are public-domain folklore; our look (aviator-sunglasses Santa, chibi glowing-nose reindeer, wooden-and-gold sleigh) is original.
 - All music/SFX are synthesised in code; all art is procedural or generated + post-processed and tracked in the asset manifest with provenance.
 - Third-party libraries (pixelfx, sprite-stacking tools) are MIT; keep their `LICENSE`/`NOTICE.md` in `third_party/`.

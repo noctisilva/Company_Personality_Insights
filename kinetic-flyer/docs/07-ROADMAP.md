@@ -11,7 +11,7 @@ Work is ordered by dependency and risk, not by calendar. Each milestone has exit
 | S3 | Slicer fidelity: four-view sheet -> slices -> our runtime renderer matches the reference viewer | Run `views_to_slices.py` on a hand-made sleigh; render in our `stackRender` | Visual parity at 16 yaw bins; manifest format fixed |
 | S4 | iOS/Android audio unlock + silent-switch behaviour in Safari and Capacitor WebViews | Minimal page with tap-to-start, synth beep, background/foreground | Documented working unlock sequence; decide if AVAudioSession plugin is needed |
 | S5 | Viewport scaling correctness on notched phones and 4:3 tablets in Capacitor | Test page with buffer sizing + safe-area probe + orientation lock | Integer scale, no blur, insets correct; finalise §6 algorithm |
-| S6 | Does the part-rig + verlet beard/hat read well at 480x270 at speed? | Throwaway sandbox of the Santa rig | Approve face part sizes (eyes/goggles/mouth) before art lock |
+| S6 | Does the part-rig + verlet beard/hat read well at 480x270 at speed? | Throwaway sandbox of the Santa rig | Approve sunglasses/brow/mouth sizes (Santa) and head/eye proportions (chibi reindeer) before art lock |
 
 ## 2. Milestones
 
@@ -59,8 +59,9 @@ PWA manifest + service worker; Capacitor iOS/Android builds with landscape lock,
 
 - Midnight-blue/indigo starry sky with >= 3 parallax star tiers, a glowing crescent moon, snowy mountain peaks in at least 2 parallax depths.
 - Foreground actors/pickups in saturated gold/crimson/neon and *always* readable against the backdrop at 1x and when moving at max speed.
-- Santa: pop-out eyes, crooked goggles, wide mouth with flapping tongue, trailing beard, floppy hat with lag — all visible at gameplay scale.
-- Squash/stretch on flap/bounce/launch; speed jitter at high velocity; speed lines at boosts.
+- Santa: always-on gold aviator sunglasses with mirrored lenses (never removed), confident mouth/brow expressions, trailing beard, floppy hat with lag; no bulging eyes — all visible at gameplay scale.
+- Reindeer: cute chibi proportions (oversized head, tiny body), soft shiny eyes, blush, glowing red nose, short sparkly antlers — reads as adorable at 24x22 px.
+- Squash/stretch on flap/bounce/launch (restrained on Santa, bigger on sleigh/reindeer); speed jitter at high velocity; speed lines at boosts.
 - Onomatopoeia: skewed, thick ink outline, gradient fill, bouncy entry.
 - No generic sci-fi or cloned fonts anywhere on screen.
 

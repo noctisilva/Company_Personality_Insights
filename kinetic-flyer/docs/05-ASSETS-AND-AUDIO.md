@@ -16,10 +16,10 @@
 |-------|----------|-------------|-----------|---------------------|-------------------|
 | Parallax backdrops | night sky, moon, far/mid peaks, near hills | tileable strips 480–1024 x 270 | scroll | gradient + noise + polygon silhouettes | Good (peaks, moon, village lights) |
 | Actor stacks | sleigh, present box, crane beacon, magic treat | 32–64 px, 12–36 layers | code (yaw) | voxel recipe | Medium: via 4-view sheets -> slicer |
-| Rig parts | Santa head/eyes/goggles/mouth/hat/beard; reindeer head/body/legs/antlers | 8–32 px | code (springs) | pixel-plotted recipes | Good for faces/expressions |
+| Rig parts | Santa head/aviator sunglasses/brows/mouth/hat/beard; chibi reindeer head/eyes/body/legs/antlers/ears | 8–32 px | code (springs) | pixel-plotted recipes | Good for faces/expressions |
 | Hazard sprites | crane lattice tiles, hook, birds (3 frames), storm cloud | 16–128 px | frames/code | pixel-plot recipes | Good (cloud, lattice, birds) |
 | Pickup sprites | star-carrot, hay, mistletoe, wreath | 10–16 px | bob/glow in code | pixel-plot recipes | Medium |
-| Portraits | Santa (8 expressions), reindeer (3 states) | 64x64 / 32x32 | swap | rig render snapshot | Good ("slapstick reaction portraits") |
+| Portraits | Santa (9 expressions, sunglasses always on), reindeer (5 chibi states) | 64x64 / 32x32 | swap | rig render snapshot | Good ("cool reaction portraits") |
 | UI | frames, buttons, bar segments, card panel, icons | 8–96 px | code | 9-slice recipes | Low (keep procedural for crispness) |
 | Fx sheets | optional baked pixelfx sheets | 16–128 px | frames | builtin particles | N/A (pixelfx tooling) |
 

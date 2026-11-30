@@ -2,7 +2,7 @@
 
 Architecture and design package for a landscape-first, web-to-mobile 2D endless arcade game.
 Momentum-driven launch (downhill run-up and ramp jump) feeds a one-touch endless flight with a hunger
-meter, a combo/fever economy and slapstick anime-pixel juice.
+meter, a combo/fever economy and anime-pixel juice (cool aviator-shades Santa, chibi reindeer sidekick).
 
 > **Status: design only.** Nothing in this folder is executable. The repository root contains an unrelated
 > legacy Java/JSP project; the game lives entirely under `kinetic-flyer/` so the two never collide.
@@ -19,6 +19,17 @@ meter, a combo/fever economy and slapstick anime-pixel juice.
 | 05 | [Assets and audio](docs/05-ASSETS-AND-AUDIO.md) | fal.ai asset pipeline, procedural fallbacks, manifest, Web Audio synth recipes and unlock |
 | 06 | [Mobile port and QA](docs/06-MOBILE-PORT-AND-QA.md) | Capacitor wrapper, landscape lock, performance budgets, accessibility, test strategy |
 | 07 | [Roadmap](docs/07-ROADMAP.md) | Spikes, milestones with exit criteria, POC definition of done, risks |
+
+## Concept art (reference only, not shipped assets)
+
+Generated mood/layout references for the redesigned cast: a cool Santa who *always* wears mirrored gold aviator sunglasses, and a cute chibi reindeer.
+Ship art will come from the procedural recipes / fal pipeline in [docs/05](docs/05-ASSETS-AND-AUDIO.md). The portrait labels on the lower rows of `heroes.jpg` are unreliable; use `portraits.jpg` for expression reference.
+
+| | |
+|---|---|
+| [`docs/concept/heroes.jpg`](docs/concept/heroes.jpg) | Sleigh, Santa and chibi reindeer |
+| [`docs/concept/portraits.jpg`](docs/concept/portraits.jpg) | Santa (9) and reindeer (5) expression sets |
+| [`docs/concept/gameplay-mockup.jpg`](docs/concept/gameplay-mockup.jpg) | Landscape gameplay + HUD mockup |
 
 ## One-page summary
 

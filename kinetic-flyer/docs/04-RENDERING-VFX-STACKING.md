@@ -139,13 +139,13 @@ If `--normals` and `--emissive` strips are produced: emissive layers (beacon lam
 
 ### 5.6 Sleigh design brief (wooden-and-gold)
 
-Sleigh: ~40x22 px side-on, 20-layer stack: carved wooden hull (warm browns with grain pixels), gold trim and curled runners, crimson cushioned seat, front lantern (emissive), rear gift sack silhouette (separate prop), a hitch ring (hook point) at the front. Goggled Santa is a separate **rig** drawn on top at the seat anchor so he can have secondary motion independent of the hull's baked rotation.
+Sleigh: ~40x22 px side-on, 20-layer stack: carved wooden hull (warm browns with grain pixels), gold trim and curled runners, crimson cushioned seat, front lantern (emissive), rear gift sack silhouette (separate prop), a hitch ring (hook point) at the front. Santa (aviator sunglasses on) is a separate **rig** drawn on top at the seat anchor so he can have secondary motion independent of the hull's baked rotation.
 
 ## 6. Character rigs (Santa and Reindeer)
 
 - **Part rig:** each character is a tree of small pixel parts with anchors and angle/pos springs. Draw order is fixed per pose (front/back parts).
-- **Santa parts:** torso, head, eyes (with 3 sizes: normal, bulge, mega-bulge), pupils (spring-lag), goggles (2 px wobble, crooked tilt), mouth (frames: smile, open-O, scream, laugh), tongue (3-frame flap), nose, beard strands (verlet chain, 6 links, 2 px segment, dragged by relative air velocity), hat (2-link spring chain + bobble), hands gripping the rein. Squash and stretch applied at the rig root (§1 rule 4).
-- **Reindeer parts:** body, 4-frame gallop legs, antlers, mane (3-link), glowing nose (additive, pulsing), eye + tongue states, sweat drops, harness + reins (3-segment verlet from harness to sleigh hitch; goes taut/limp by energy state).
+- **Santa parts:** torso, head, **aviator sunglasses (separate part; always drawn, 2 lens states: normal glint / content overlay such as "!", spiral, crack)**, brows (3 frames: neutral, raised, furrowed), mouth (frames: smirk, grin, open-cheer, shout, grit, wobble), nose, beard strands (verlet chain, 6 links, 2 px segment, dragged by relative air velocity), hat (2-link spring chain + bobble), optional scarf tail (3 links), hands gripping the rein. No exposed eyes, no tongue. Squash and stretch applied at the rig root at reduced amplitude (§1 rule 4).
+- **Reindeer parts (chibi):** oversized round head, tiny body, stubby 4-frame gallop legs, short rounded antlers with sparkle tips and a bell/ribbon, floppy ears (2-link spring), fluffy mane tuft and tail puff, big glowing nose (additive, pulsing), eyes (frames: open, happy-closed `^ ^`, worried, sparkle, dizzy), blush cheeks, mouth (smile, chew, wobble, pant), sweat drops, harness + reins (3-segment verlet from harness to sleigh hitch; goes taut/limp by energy state).
 - Reactions (`portrait` events) swap face part frames *and* play a squash/stretch pulse, so every event has a visible character reaction.
 
 ## 7. Typography and anime onomatopoeia (the "Inkbolt" display font)
