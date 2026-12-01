@@ -7,11 +7,11 @@ Work is ordered by dependency and risk, not by calendar. Each milestone has exit
 | ID | Question | Method | Exit criterion / decision |
 |----|----------|--------|---------------------------|
 | S1 | Can pixelfx effects be composited over a Canvas 2D world with transparency at 60 fps on a phone? | Vendor `src/core` + 3 effects; render into a buffer-size `ImageData`; try alpha output, chroma-key, and baked-sheet playback | Choose runtime vs baked for hero fx; record in ADR 9. If neither is viable, ship `builtin` only |
-| S2 | Best pixel-clean rotation for the sprite-stacked sleigh (rotsprite 4x vs 3-pass shear vs yaw-bake only) | Bake a 20-layer sleigh from the voxel DSL; compare visuals + cost at ±35° pitch and full tumble | Pick approach + cache sizes; confirm < 0.3 ms/frame |
-| S3 | Slicer fidelity: four-view sheet -> slices -> our runtime renderer matches the reference viewer | Run `views_to_slices.py` on a hand-made sleigh; render in our `stackRender` | Visual parity at 16 yaw bins; manifest format fixed |
+| S2 | Best pixel-clean rotation for the flat sleigh sprite (rotsprite 4x vs 3-pass shear vs nearest) | Rotate a drawn sleigh at +/-35 degrees and through a full tumble; compare visuals and cost | Pick approach + cache sizes; confirm < 0.3 ms/frame |
+| S3 | Do the generated concept looks (flat pixel sprites) survive the palette lock + grid snap pipeline at the small hero scale? | Run 3 generated actors through the fal postprocess; view in the real backdrop | Style-consistent at 1x/4x; manifest format fixed |
 | S4 | iOS/Android audio unlock + silent-switch behaviour in Safari and Capacitor WebViews | Minimal page with tap-to-start, synth beep, background/foreground | Documented working unlock sequence; decide if AVAudioSession plugin is needed |
 | S5 | Viewport scaling correctness on notched phones and 4:3 tablets in Capacitor | Test page with buffer sizing + safe-area probe + orientation lock | Integer scale, no blur, insets correct; finalise §6 algorithm |
-| S6 | Does the part-rig + verlet beard/hat read well at 480x270 at speed *at the small hero scale* (Santa+sleigh ~40x28 px, reindeer ~24x20 px)? Re-author the spike voxel recipes and billboard heads ~25% smaller. | Throwaway sandbox of the Santa rig | Approve sunglasses/brow/mouth sizes (Santa) and head/eye proportions (chibi reindeer) before art lock |
+| S6 | Does the part-rig + verlet beard/hat read well at 480x270 at speed *at the small hero scale* (Santa+sleigh ~40x28 px, reindeer ~24x20 px)? Prototype the rig parts at the small scale. | Throwaway sandbox of the Santa rig | Approve sunglasses/brow/mouth sizes (Santa) and head/eye proportions (chibi reindeer) before art lock |
 
 ## 2. Milestones
 
@@ -32,7 +32,7 @@ Chunk library + director + fairness validator + hunger guarantee; `craneTower`, 
 - *Exit:* fuzz over 10k seeds per tier: 0 unreachable chunk joins, max food gap <= 1,800 px; bot-playtest tables (run-length distribution, death causes) produced; fever and near-miss unit tests green.
 
 ### M5 — Juice pass
-Sprite-stacked sleigh/present/beacon (voxel recipes, yaw bake, roll cache); Santa/reindeer rigs with springs/verlet, expressions and portraits; parallax night world; builtin fx catalogue; pixelfx hero effects (per S1); anime popup system; speed lines; palette shift; full Web Audio SFX set; haptic hooks.
+Sleigh/present/beacon sprites (frames + rotation caches); Santa/reindeer rigs with springs/verlet, expressions and portraits; parallax night world; builtin fx catalogue; pixelfx hero effects (per S1); anime popup system; speed lines; palette shift; full Web Audio SFX set; haptic hooks.
 - *Exit:* every semantic event in [01 §8](01-GAME-DESIGN.md) has its reaction; playthrough capture reviewed against the art direction checklist (§4); frame budget met on a reference phone.
 
 ### M6 — Game over, meta, variation stub, restart
@@ -51,7 +51,7 @@ PWA manifest + service worker; Capacitor iOS/Android builds with landscape lock,
 4. Simulation is 60 Hz fixed-step; the same seed + inputs reproduce the same run; 60 Hz and 144 Hz displays play identically.
 5. Landscape-first scaling verified on the aspect matrix in [06 §1.2](06-MOBILE-PORT-AND-QA.md) with integer scaling and no blur; HUD respects safe areas; portrait shows the rotate overlay.
 6. Variation #1 is fully defined by `content/variations/sled-reindeer`; a stub second variation can be registered (config-only) and appears (locked or playable) in the selector without engine edits.
-7. pixelfx-style effects (snow spray, sparkle bursts, crash explosion, hit-flash, speed lines, palette shift) and a sprite-stacked sleigh with pitch/yaw/tumble are visible in play.
+7. pixelfx-style effects (snow spray, sparkle bursts, crash explosion, hit-flash, speed lines, palette shift) and a sleigh that pitches and tumbles via rotation caches are visible in play.
 8. Budgets in [06 §2](06-MOBILE-PORT-AND-QA.md) met on the reference mid-range Android; zero per-frame allocations in steady state.
 9. Asset manifest records provenance for any generated asset; `check-config` and fairness fuzz pass in CI.
 
@@ -71,7 +71,7 @@ PWA manifest + service worker; Capacitor iOS/Android builds with landscape lock,
 | Risk | Impact | Mitigation |
 |------|--------|-----------|
 | pixelfx is young/third-party; API drift; alpha compositing unknown | Hero VFX blocked | `FxProvider` abstraction, pinned SHA, vendored copy, builtin fallback, baked-sheet option (S1) |
-| Sprite-stack rotation looks jaggy on a side-scroller | Core "chunky depth" feel weak | Bake yaw frames, rotsprite roll cache, spike S2, voxel DSL for control |
+| Rotated flat sprites look jaggy | Edges look rough on pitch/tumble | Rotsprite-style caches, 3-degree bins, spike S2 |
 | AI sprites inconsistent in style/size | Visual incoherence | Palette lock, grid snap, outline pass, parts-based rigs, review gate, procedural fallback always valid |
 | Hunger meter feels punishing or toothless | Retention | Data-driven drain/food, food guarantee, bot tuning tables, telemetry hook |
 | Dive-speed coupling makes hazards unreadable at high speed | Unfair deaths | Telegraph lead in *screen-time*, speed cap 420, fairness validator accounts for current speed |

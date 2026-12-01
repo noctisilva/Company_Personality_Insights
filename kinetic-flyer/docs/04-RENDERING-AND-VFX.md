@@ -1,10 +1,10 @@
-# 04 — Rendering, Pixel VFX (pixelfx) and Sprite Stacking
+# 04 — Rendering and Pixel VFX (pixelfx)
 
 ## 1. Pixel-purity rules (apply everywhere)
 
 1. All drawing happens into the **pixel buffer** (see [02 §6](02-ARCHITECTURE.md)); one buffer pixel = one art pixel. The screen blit uses integer scaling and `imageSmoothingEnabled = false`.
 2. **No sub-pixel sprite positions or rotations of final sprites.** Entity draw positions are rounded (`Math.round`) *after* interpolation. Camera shake offsets are integers.
-3. **No resampling of sprites** (no fractional scaling, no `ctx.rotate` on assets). Rotation comes from *baked* rotation frames (stacks) or pre-authored frames; "zoom" is a *position-space* effect (world-to-view spread), never a sprite scale.
+3. **No resampling of sprites** (no fractional scaling, no `ctx.rotate` on assets). Rotation comes from *baked* rotation caches ([§5.2](#52-rotation-without-blur-pitch-tumble)) or pre-authored frames; "zoom" is a *position-space* effect (world-to-view spread), never a sprite scale.
 4. Squash/stretch uses **integer-snapped, row/column-resampled** stretches of small sprites (nearest-neighbour, ratio quantised to 1/8 steps), or swaps to pre-baked squash frames for hero actors; it is the only allowed non-1:1 draw, applied to actors, not backgrounds.
 5. Colour discipline: all art, particles and UI draw from the variation palette ramps (<= 32 colours); effects use ramp indices (so a "fire" ramp swap re-themes it).
 6. A single global **ordered-dither** 4x4 Bayer table is used for fades/vignettes/transparency, never smooth alpha gradients on pixel layers.
@@ -20,7 +20,7 @@
 | 4 | `midPeaks` | Mid mountains with pine-tree notches, tiny village lights | 0.22 |
 | 5 | `nearHills` / `terrain` | Rolling snow hills; in `LAUNCH` this *is* the playable slope; later the ground skim surface | 0.55 / 1.0 |
 | 6 | `entities` | Pickups, hazards (crane lattice, birds, clouds), reindeer | 1.0 |
-| 7 | `actors` | Sprite-stacked sleigh + Santa rig, stacked presents/beacons | 1.0 |
+| 7 | `actors` | Sleigh sprite + Santa rig, presents, beacons | 1.0 |
 | 8 | `fxBack/fxFront` | Snow spray, thrust, sparkles, explosions, lightning | 1.0 |
 | 9 | `screenFx` | Speed lines, vignette (dithered), flash, hit-stop impact frame | screen |
 | 10 | `hud` | Energy bar/portrait, score, chain, distance, pause | screen |
@@ -96,54 +96,30 @@ A lightweight **screen-space stack** that runs on the pixel buffer (CPU or optio
 
 Photosensitivity: global limiter keeps full-screen luminance flashes <= 3 per second and respects the *reduce flashes* setting (replace flashes with ink-silhouette frames).
 
-## 5. Sprite stacking — sleigh, beacon, presents
+## 5. Flat 2D sprite actors — sleigh, props, rotation
 
-### 5.1 What the reference gives us (verified)
+> **Decision:** the game uses classic flat 2D pixel sprites with a hand-drawn/AI-assisted look (see `docs/concept/`). A sprite-stacking (pseudo-3D) approach was prototyped and **dropped by the project owner**; the flat look is preferred. Nothing in the engine depends on stacks.
 
-[`danielwh2/sprite-stacking`](https://github.com/danielwh2/sprite-stacking) (MIT) is an *authoring-time* skill: four orthographic pixel views (top, side, front, back) are **carved** (a voxel survives only where all four views cover it), **sliced** into a strip of flat layers (ground first; `--slices 15–20` chunky, `32–48` detailed), and rendered by rotating each layer, squashing for pitch, and lifting each layer 1 px.
-CLI: `views_to_slices.py views.png slices.png --slices N [--round] [--colours N] [--normals p.png] [--emissive p.png]`; it also exports 16-direction baked sheets and a standalone HTML viewer. Requires Python 3 + Pillow + NumPy.
+### 5.1 Actor sprite model
 
-**Our use:** treat it as the **offline asset compiler** for stack art, and write our own tiny **runtime stack renderer** (the repo's viewer is HTML tooling, not an engine library).
+- Each actor is an atlas sprite or a small **sprite set**: `sprite.<id>` = `{ frames: [...], fps, pivot, anchors: { hitch, seat, nose, ... } }`.
+- Hero sleigh: a side-on sprite (~40x20 px hull; Santa adds ~8 px, ~40x28 total) with named **anchors** (`seat` for Santa's rig, `hitch` for the reins, `lantern` glow point, `runnerL/R` for snow spray emitters).
+- Reindeer: body sprite set (4-frame gallop, chew, panic, retreat) plus the head/ears rig ([§6](#6-character-rigs-santa-and-reindeer)).
+- Presents, pickups, birds, cloud, crane: individual sprites or short frame sets; the crane beacon is a 4–6 frame spin/blink loop with an emissive mask.
 
-### 5.2 Runtime stack data model
+### 5.2 Rotation without blur (pitch, tumble)
 
-`stack.<id>` = `{ layers: N, layerW, layerH, pivot, lift: 1, strip: atlasRect, emissiveStrip?, normalStrip?, yawBins: 32, pitchBins: 3, rollMode }`.
-Produced either by the slicer (generated/hand-authored 4-view art) **or by a procedural voxel recipe** (a tiny DSL: list of coloured boxes/cylinders on a grid -> slices) so the sleigh, beacon and present exist with *no external art*.
+- Sprites that must rotate (sleigh pitch +/-35 degrees, crash tumble, spin-out, tumbling presents) use **pre-baked rotation caches** built at boot: rotsprite-style (nearest-neighbour rotation of a 4x EPX/Scale2x-upscaled source, mode-downsampled back to 1x), quantised to 3-degree bins for small pitch angles and 15-degree bins (24 frames) for full tumbles.
+- Runtime picks the nearest bin; one integer-positioned `drawImage` per actor; no `ctx.rotate` on art, so edges stay crisp and consistent with the pixel-purity rules in [§1](#1-pixel-purity-rules-apply-everywhere).
+- Cache bounds: sleigh 24 tumble frames + 24 pitch frames (+/-35 degrees), presents 8 frames each, everything else unrotated.
 
-### 5.3 Rotation approach (avoids the classic holes/jaggies problem)
+### 5.3 Depth cues without 3D
 
-Naively rotating each layer with nearest-neighbour sampling at runtime leaves pinholes and shimmering outlines. We therefore **bake**:
+Because there is no stacking, depth comes from cheap 2D cues: parallax layers, a 1 px lighter top-edge rim light on actors (baked), a soft 2-step drop shadow on the snow when near the ground, additive glow on the lantern/nose/beacon, squash and stretch, and per-actor draw-order layers.
 
-- At load (or from the slicer's 16-direction sheet), for each stack, pre-render **yaw frames** `yaw_k` for `k in [0, 32)` (11.25° steps): each frame is the *full composited stack* at that yaw viewed from the fixed camera elevation (squash ~0.65 ≈ 40° elevation), with 1 px lift per layer. 32 frames x ~48x48 px = a 1536x48 strip — trivial.
-- Pitch variants (`-1, 0, +1` -> nose down/neutral/nose up) are separate bake sets for hero stacks (sleigh), because lift direction changes.
-- Runtime selects `frame = round(yaw / 11.25°) mod 32`; **crisp, hole-free**, one `drawImage` per stack per frame (vs N layer draws).
-- **Layer fanning** (cheap runtime bank/parallax): for *small* tilt effects the engine can instead draw the unbaked N layers with per-layer offsets `i * lift * (bank, 1)`. Used for the present boxes' tumble wobble and the crane beacon's "pulse".
+### 5.4 Sleigh design brief (wooden-and-gold)
 
-### 5.4 Mapping stack parameters to gameplay
-
-| Gameplay quantity | Stack parameter | Effect |
-|-------------------|-----------------|--------|
-| Flight pitch (±35°) | in-plane roll (*sleigh sprite rotation, rotsprite-style from 4x upscaled nearest-neighbour*) + yaw lean (nose-up shows underside) | Sleigh visibly pitches into climbs/dives |
-| Banking / vertical velocity | yaw offset ±22° around the side-on pose (`yaw = 90° + k * vy`) | Reveals chunky runner/side planes as it climbs/dives |
-| Launch off ramp | pitch bin +1, transient stretch 1.25 along velocity | Reads as "kick" |
-| Crash tumble | yaw spins 0->720°/s and roll spins, both continuous | 3D-feel tumbling sleigh |
-| Exhaustion fall | yaw ramps from 0° with accelerating spin + slight pitch wobble | Comic spin-out |
-| Present boxes | yaw = `t * ω` (ω varies per box), lift 1 px/layer | Tumbling gifts, 8–10 layers |
-| Crane beacon | yaw = `t * 360°/s`, emissive strip drives glow + blink | Rotating yellow warning light |
-
-In-plane roll of a *composited* baked frame (small angles ±35°) uses the **rotsprite-style** approach (scale 4x nearest-neighbour -> rotate -> downscale nearest) cached by `(yawBin, rollBin 7)`; cache size is bounded (32 x 7 frames for the sleigh). Spike S2 compares this with 3-pass shear rotation and plain nearest `ctx.rotate` for visual quality and cost.
-
-### 5.5 Lighting touch (optional, cheap)
-
-If `--normals` and `--emissive` strips are produced: emissive layers (beacon lamp, sleigh lantern, reindeer nose) render in an additive pass and glow with a 2-step dithered halo; normals allow a single fixed moon-light direction to tint top faces (pre-baked into yaw frames — zero runtime cost).
-
-### 5.5b Spike result (see `spikes/sprite-stacking/`)
-
-A working prototype validated the yaw-bake + rotsprite-roll approach (hole-free, one `drawImage` per stack) and produced a key rule: **stack hulls and props, billboard faces.** Heads (Santa with aviators, chibi reindeer) are flat 2D parts anchored to a projected voxel point so they stay readable and on-model; the stacked parts are sleigh, torso, reindeer body, presents and beacons.
-
-### 5.6 Sleigh design brief (wooden-and-gold)
-
-Sleigh: ~40x20 px hull (Santa adds ~8 px height, ~40x28 total), 20-layer stack: carved wooden hull (warm browns with grain pixels), gold trim and curled runners, crimson cushioned seat, front lantern (emissive), rear gift sack silhouette (separate prop), a hitch ring (hook point) at the front. Santa (aviator sunglasses on) is a separate **rig** drawn on top at the seat anchor so he can have secondary motion independent of the hull's baked rotation.
+Side-on sleigh: carved wooden hull (warm browns with grain pixels), gold trim and curled runners, crimson cushioned seat, front lantern (emissive), rear gift sack, and a hitch ring at the front. Santa (see [§6](#6-character-rigs-santa-and-reindeer)) is a separate rig drawn at the `seat` anchor so he animates independently of the hull's rotation.
 
 ## 6. Character rigs (Santa and Reindeer)
 
@@ -162,7 +138,7 @@ Sleigh: ~40x20 px hull (Santa adds ~8 px height, ~40x28 total), 20-layer stack: 
 
 ## 8. Performance notes
 
-- Pre-bake everything at boot behind a one-time "loading" tap-to-start screen (boot cost hidden by the audio-unlock tap): backdrop strips, stack yaw frames, outline/silhouette caches, font atlas, roll caches.
+- Pre-bake everything at boot behind a one-time "loading" tap-to-start screen (boot cost hidden by the audio-unlock tap): backdrop strips, rotation caches, outline/silhouette caches, font atlas, roll caches.
 - Entities draw from three atlases; `drawImage` source rects are integer; avoid `save/restore`, `globalAlpha` toggling (use dither instead), and `getImageData` (never in frame loop).
 - `ImageData` uploads (pixelfx runtime path / palette shifts) are *conditional* and use a buffer-sized `ImageData` reused every time.
 - Particle cap 1,500 (SoA typed arrays); on frame-time > 20 ms for 30 consecutive frames the quality governor lowers `particleScale`, disables palette shift/post and the fx runtime provider (falls to baked/builtin).

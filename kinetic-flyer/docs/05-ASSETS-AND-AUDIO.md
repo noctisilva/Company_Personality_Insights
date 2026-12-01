@@ -4,18 +4,18 @@
 
 ### A1. Principles
 
-1. **Procedural first.** Every `art id` has a deterministic canvas/voxel recipe, so `npm run dev` on a clean machine shows a complete, stylistically consistent game with *zero image files*.
+1. **Procedural first.** Every `art id` has a deterministic canvas pixel-plotting recipe, so `npm run dev` on a clean machine shows a complete, stylistically consistent game with *zero image files*.
 2. **Generated art is an override, never a requirement.** The asset resolver prefers a generated asset when it is listed in the manifest *and* loads; otherwise it silently uses the recipe (logged in dev).
 3. **Everything is reproducible and attributed.** Each generated asset records prompt, model, seed, post-process settings, source hash and licence in `assets.manifest.json`.
 4. **Style lock.** All art is quantised to the variation palette (<= 32 colours) on a shared pixel grid, so AI-generated and procedural assets can be mixed freely.
-5. **AI generates *parts*, not animation frames.** Frame-to-frame consistency from image models is unreliable; characters are part rigs ([04 §6](04-RENDERING-VFX-STACKING.md)) animated in code, using generated *parts/poses*.
+5. **AI generates *parts*, not animation frames.** Frame-to-frame consistency from image models is unreliable; characters are part rigs ([04 §6](04-RENDERING-AND-VFX.md)) animated in code, using generated *parts/poses*.
 
 ### A2. Asset classes
 
 | Class | Examples | Native size | Animation | Procedural fallback | AI-generation fit |
 |-------|----------|-------------|-----------|---------------------|-------------------|
 | Parallax backdrops | night sky, moon, far/mid peaks, near hills | tileable strips 480–1024 x 270 | scroll | gradient + noise + polygon silhouettes | Good (peaks, moon, village lights) |
-| Actor stacks | sleigh, present box, crane beacon, magic treat | 32–64 px, 12–36 layers | code (yaw) | voxel recipe | Medium: via 4-view sheets -> slicer |
+| Actor sprites | sleigh, present box, crane beacon, magic treat | 16–48 px | frames + rotation caches | pixel-plot recipe | Good (side-on sprites) |
 | Rig parts | Santa head/aviator sunglasses/brows/mouth/hat/beard; kawaii chibi reindeer head/face-mask/eyes/body/legs/antlers/ears | 8–32 px | code (springs) | pixel-plotted recipes | Good for faces/expressions |
 | Hazard sprites | crane lattice tiles, hook, birds (3 frames), storm cloud | 16–128 px | frames/code | pixel-plot recipes | Good (cloud, lattice, birds) |
 | Pickup sprites | star-carrot, hay, mistletoe, wreath | 10–16 px | bob/glow in code | pixel-plot recipes | Medium |
@@ -31,18 +31,18 @@
 
 1. **Briefs:** each generated asset has a prompt template checked into `content/variations/<id>/art.prompts.json` with fixed style tokens:
    *"16-bit pixel art, high contrast, limited palette, crisp 1px dark ink outline, flat shading, no anti-aliasing, centred subject, plain solid background"* + subject text + palette hints (hex list) + negative prompt (*blurry, gradient, photorealistic, text, watermark*).
-2. **Generation (fal MCP):** use the fal MCP tools (when connected in the authoring session) with a pixel-art-capable text-to-image model; generate at 512–1024 px with a fixed seed per asset; for stacks, generate the **four orthographic views in one row** (top, side, front, back — the layout the slicer expects) and for parts/portraits, a single subject sheet. The chosen model id and seed go into the manifest. (Model selection is deliberately left to the authoring session: available fal endpoints change; the pipeline only requires "returns an image".)
+2. **Generation (fal MCP):** use the fal MCP tools (when connected in the authoring session) with a pixel-art-capable text-to-image model; generate at 512–1024 px with a fixed seed per asset; generate a single subject sheet per asset (side-on actors, rig parts, portraits, props). The chosen model id and seed go into the manifest. (Model selection is deliberately left to the authoring session: available fal endpoints change; the pipeline only requires "returns an image".)
 3. **Background removal:** fal background-removal endpoint (or local `rembg`-class tool) -> alpha matte; threshold alpha at 128 (no semi-transparent pixels), remove isolated 1-px specks, crop to bbox with 1 px padding.
 4. **Grid snapping:** downscale to *target art size* (e.g. 40x24 for the sleigh side view) with a *box/mode filter* (not bilinear) from a super-resolved source, then optionally run a pixel-grid detector to re-snap if the model drew "fake pixels" at an unknown scale (estimate the dominant block size, sample block centres).
 5. **Palette lock:** median-cut or nearest-colour mapping to the variation palette (<= 32 colours), with optional Bayer dithering off for sprites; then force a consistent **1 px ink outline** (`ink` ramp) around opaque pixels.
-6. **Slicing (stacks):** run the sprite-stacking slicer: `views_to_slices.py views.png out.png --slices 20 --colours 24 --emissive e.png [--normals n.png] [--round]`; keep the 16-direction preview sheet for QA.
+6. **Rotation caches:** for actors that rotate (sleigh, presents) the engine bakes rotsprite-style rotation frames at boot; nothing to do at authoring time except provide a clean upright sprite and anchors.
 7. **Pack:** pack into category atlases (`actors.png`, `entities.png`, `ui.png`) with a JSON atlas (frame rects, pivots, anchors such as `hitch`, `seat`, `nose`). Padding 1 px extruded to avoid bleeding.
 8. **Manifest entry:** 
 
 ```jsonc
-{ "id": "stack.sleigh", "source": "generated", "file": "atlas/actors.png#sleigh", "w": 40, "h": 24,
+{ "id": "sprite.sleigh", "source": "generated", "file": "atlas/actors.png#sleigh", "w": 40, "h": 24,
   "prompt": "<template id + resolved text>", "model": "<fal model id>", "seed": 8412,
-  "post": { "bg": "fal-bg-removal", "palette": "sled-reindeer/main32", "slices": 20 },
+  "post": { "bg": "fal-bg-removal", "palette": "sled-reindeer/main32" },
   "sha256": "…", "license": "generated; cleared per fal terms at generation date", "fallback": "recipe:sleigh" }
 ```
 9. **Review gate:** a contact-sheet script (`tools/assets/contact-sheet`) renders every asset on the real backdrop at 1x/4x for human approval; only approved assets enter the manifest.
@@ -52,13 +52,12 @@
 ### A4. Procedural recipe system (canonical fallback)
 
 - **Pixel canvas DSL** (`render/recipes/`): `px(x,y,ramp,i)`, `rect`, `line`, `ellipse`, `poly` (scanline fill), `outline(ink)`, `mirrorX`, `noiseFill(seed)`, `ditherFill(rampA,rampB,pattern)` operating on a tiny offscreen canvas/Uint8 pixel array. Recipes are pure functions `(seed, palette) -> ImageData`.
-- **Voxel DSL** for stacks: list of boxes/ellipsoids/cylinders `{x,y,z,w,h,d,ramp,shade}` -> slice array (identical output type to the slicer's strip) so the sleigh/present/beacon share the runtime path with generated stacks.
 - **Seeded variation:** minor variance (e.g. each present box colour/bow, crane height, bird wing phase) comes from recipe parameters, not extra assets.
-- **Asset resolver:** `resolve(artId)` returns `{ atlasRect | stackHandle | rigHandle }`; first call bakes lazily during the boot tap-to-start, subsequent calls are table lookups. Missing ids: dev = magenta checker + console error; prod = transparent + telemetry stub.
+- **Asset resolver:** `resolve(artId)` returns `{ atlasRect | spriteSetHandle | rigHandle }`; first call bakes lazily during the boot tap-to-start, subsequent calls are table lookups. Missing ids: dev = magenta checker + console error; prod = transparent + telemetry stub.
 
 ### A5. Pre-bake and caching
 
-Boot (after the first tap): bake recipes/load manifest -> build atlases -> bake stack yaw frames, outline/silhouette caches and font atlas -> done; target < 600 ms on a mid phone. No network is required (generated assets, if any, ship in the bundle). Optional IndexedDB cache of baked atlases is a later optimisation, not a POC need.
+Boot (after the first tap): bake recipes/load manifest -> build atlases -> bake rotation caches, outline/silhouette caches and font atlas -> done; target < 600 ms on a mid phone. No network is required (generated assets, if any, ship in the bundle). Optional IndexedDB cache of baked atlases is a later optimisation, not a POC need.
 
 ---
 

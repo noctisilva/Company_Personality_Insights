@@ -60,7 +60,6 @@ kinetic-flyer/
   public/manifest.webmanifest   PWA: display fullscreen, orientation landscape
   third_party/
     pixelfx/                    vendored src/core + chosen src/fx/** (+ LICENSE, NOTICE.md, PINNED_SHA)
-    sprite-stacking/            LICENSE + pinned slicer script copy for asset builds only
   src/
     core/        loop.ts rng.ts math.ts bus.ts pool.ts fsm.ts config/{schema,validate,merge}.ts time.ts
     platform/    index.ts (interfaces) web/ (impl) capacitor/ (impl): viewport, input, storage, haptics, lifecycle, audio-unlock
@@ -72,8 +71,8 @@ kinetic-flyer/
       events.ts           semantic event types (the contract between sim and everything else)
     render/
       renderer.ts         pass pipeline, pixel buffer, interpolation
-      layers/             parallax.ts terrain.ts entities.ts stacks.ts fxLayer.ts hud.ts popups.ts overlays.ts
-      stack/              stackBake.ts stackRender.ts procedural voxel->slice
+      layers/             parallax.ts terrain.ts entities.ts actors.ts fxLayer.ts hud.ts popups.ts overlays.ts
+      rotcache.ts         rotsprite-style rotation caches (pitch/tumble)
       font/               inkbolt glyph data + text renderer (tilt, outline, gradient)
       atlas.ts            runtime atlas packing; asset resolve (generated -> procedural fallback)
     fx/
@@ -90,7 +89,6 @@ kinetic-flyer/
     app/         boot.ts runController.ts
   tools/
     assets/      fal pipeline scripts, postprocess (bg-strip, palette snap, grid snap, outline, pack)
-    stacks/      wrappers around the sprite-stacking slicer
     fx-bake/     wrappers around pixelfx tools/render.mjs --sheet
     check-config.ts  schema + fairness solver CLI
   tests/         sim/ (determinism, fairness, physics golden numbers) e2e/
@@ -184,10 +182,10 @@ Presentation (particles, audio, popups, shake, haptics, portrait faces) is *enti
 - **Collision:** all shapes are circles or AABBs defined in config (`hitbox`), hazards can have multiple shapes (crane: tower AABB, jib AABB, hook circle). Sleigh uses one capsule (two circles).
 - **Spawn director** streams *chunks* (width ~ 480–720 px) from weighted tables per tier, validating fairness (§ reachability) on generation and applying the hunger guarantees. Details in [03 §8](03-GAMECONFIG.md).
 
-## 10. Rendering architecture (summary; detail in [04](04-RENDERING-VFX-STACKING.md))
+## 10. Rendering architecture (summary; detail in [04](04-RENDERING-AND-VFX.md))
 
 Renderer owns the pixel buffer and runs ordered **layers**: `sky -> stars -> moon -> far mountains -> mid mountains -> near hills ->
-world entities (pickups/hazards, y-sorted by layer id) -> sprite-stacked actors (sleigh, reindeer, presents, beacons) -> fx back -> fx front -> screen-space overlays (speed lines, vignette, flash) -> HUD -> popups -> UI card -> transition`.
+world entities (pickups/hazards, y-sorted by layer id) -> actors (sleigh, reindeer, presents, beacons) -> fx back -> fx front -> screen-space overlays (speed lines, vignette, flash) -> HUD -> popups -> UI card -> transition`.
 Each layer is `draw(ctx, view, alpha)` reading a snapshot; layers are config-ordered (`render.layers`), so variations can add/remove layers.
 
 ## 11. Platform abstraction
@@ -222,6 +220,6 @@ Debug URL params (dev builds only): `?variation=&seed=&tier=&hitboxes=1&fps=1&sl
 | 5 | Juice as data (event -> reaction table) | Hard-coded effects in logic | Reskin per variation; designers iterate without code |
 | 6 | Behaviour registry for hazards/pickups | Subclass hierarchy | New variation hazards mostly = data + reuse of behaviours |
 | 7 | Procedural recipes are the *canonical* fallback; AI art is an override | AI art as required | Offline-first POC; consistent style; zero broken-image paths |
-| 8 | Sprite stacking baked into rotation caches at load | Per-frame `ctx.rotate` per layer | Avoids sub-pixel holes and keeps nearest-neighbour crispness |
+| 8 | Flat 2D sprites with baked rotsprite-style rotation caches (sprite stacking dropped by owner decision) | Per-frame `ctx.rotate`; pseudo-3D stacking | Keeps the preferred flat look; crisp edges; no sub-pixel blur |
 | 9 | pixelfx behind an `FxProvider` interface with a built-in fallback emitter | Hard dependency | Library is third-party/young; baseline must always work |
 | 10 | Chunk-based spawn director with fairness validator | Pure random spawning | Guarantees readable, reachable, hunger-fair runs |

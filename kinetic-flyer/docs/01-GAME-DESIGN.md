@@ -56,7 +56,7 @@ The state graph itself is data (`flow` in the config), handlers are engine-provi
   - **Tuck** (optional hold): drag x0.85 for up to 1.2 s total (cooldown refills). Rewards the "speedrunner" crowd without being required.
   - Target: ~4.5 s from summit to lip; arrival speed 330–400 px/s.
 - **Juice:** continuous snow spray (pixelfx-style emitters from the runners, density scales with speed), speed lines
-  begin above 250 px/s, sprite-stacked sleigh yaw wobbles over bumps, camera micro-shake scales with speed, Santa's
+  begin above 250 px/s, the sleigh sprite pitches with the terrain slope and wobbles over bumps, camera micro-shake scales with speed, Santa's
   face escalates from a confident smirk to a wide-open "yeeeah!" shout (sunglasses stay on).
 - **Launch beat (at the lip):** hit-stop 70 ms (render holds the impact frame while sim time scale = 0),
   white-flash-to-ink frame, 6 px shake decaying over 0.35 s, camera zoom-out 1.0 -> 0.85 over 0.6 s (positions scale,
@@ -107,7 +107,7 @@ Pause: on-screen button (top-right, inside safe area), `Esc`/`P`, or app blur. M
   - **Launch carryover:** flight begins at the launch speed (~300) and bleeds to 200 over 6 s so the transition feels like momentum, not a reset.
   - **Dive kinetics:** `S += 0.35 * max(0, vy)` (smoothed, ~1.2 s time constant), cap `S <= 420`. Diving is a controlled speed-buy that makes obstacles arrive faster — the risk/reward spine.
   - **Near-miss burst:** +40 px/s decaying over 0.6 s. **Fever aura:** +15% while active.
-- Pitch angle = `clamp(atan2(vy, S), -35°, +35°)` on a critically damped spring; drives sprite-stack roll and thrust particle direction.
+- Pitch angle = `clamp(atan2(vy, S), -35°, +35°)` on a critically damped spring; drives sleigh sprite rotation and thrust particle direction.
 - Bounds: ceiling soft-clamp at y = 14 (squash "BONK!" tiny, `vy = 0`, no death). The ground (rolling snowy hills) is non-lethal
   ("skim"): snow spray + speed bleed (-25%/s) + a 3x energy drain while scraping, so the floor is "slow and hungry", not "dead".
 - Flight band: y in [14, 236]; ground silhouette is at ~y 240–270 (decorative parallax plus the skim collider).
@@ -128,7 +128,7 @@ Pause: on-screen button (top-right, inside safe area), `Esc`/`P`, or app blur. M
 
 | Pickup | Points | Chain value | Notes |
 |--------|--------|-------------|-------|
-| Present | 100 | +1 | Spawn in lines/arcs/waves of 3–9; stacked-sprite tumbling box; colour-coded bows |
+| Present | 100 | +1 | Spawn in lines/arcs/waves of 3–9; tumbling box sprite (8-frame spin); colour-coded bows |
 | Mistletoe | 250 | +2 | Spawned in risky spots (hazard gaps); distinctive sprig + glint |
 | Star-carrot / hay / treat | 25 / 25 / 100 | +1 | Feed the meter, see §6.3 |
 | Wreath hoop ("momentum ring") | 150 | +1 | Fly through for +60 px/s speed burst (0.8 s decay). Original holiday-wreath design, deliberately *not* a ring-scatter-on-hit mechanic |
@@ -148,7 +148,7 @@ All hazards are variation data (`hazards[]`) bound to *behaviour modules* (`pend
 
 1. **Sky-high construction crane** (`craneTower`): lattice tower rising from the ground, height 90–200 px, 16 px wide hitbox;
    top **jib** arm 70 px long (horizontal hitbox); **swinging hook** on a 40 px cable (pendulum, period 2.2 s,
-   amplitude +/-35°, circular hitbox r=6); rotating **sprite-stacked yellow beacon** on the cab top — it spins constantly and
+   amplitude +/-35°, circular hitbox r=6); rotating **yellow warning beacon** (frame-animated spin and flash) on the cab top — it spins constantly and
    **flashes faster** as the crane enters the screen (telegraph). Cranes never block the full height: min clear corridor 70 px.
 2. **Bird flocks** (`flock`): V-formation of 5–7 birds, wing-flap animation (3 frames), travelling against the scroll at
    40–90 px/s on a chosen lane with slow sine bob (+/-12 px). Per-bird hitbox 8x6; the V's inner gap is a skill gate. Occasionally 2 flocks stagger (higher tiers).
@@ -198,12 +198,12 @@ and clamped inside the action frame and safe area).
 
 ### 9.1 Crash path
 `crash`: hit-stop 90 ms (impact frame in white/ink), cartoon-pow explosion, sleigh throws Santa (ragdoll-lite: separate
-sprite-stacked sleigh and Santa parts spin apart), presents and hat scatter, 10 px shake, **BONK!** The reindeer panics and yanks
+sleigh sprite and Santa parts spin apart), presents and hat scatter, 10 px shake, **BONK!** The reindeer panics and yanks
 free. The camera tracks the tumble for 1.2 s until the snow-puff landing.
 
 ### 9.2 Exhaustion path
 `energy.empty`: reindeer sweats and trembles (0.5 s), "REINDEER RETREAT!" banner, reins unhook with a limp snap, the reindeer
-zooms off-screen at 800 px/s, Santa and the sleigh tumble in a spinning sprite-stacked fall (roll angle accelerates to ~720°/s) with
+zooms off-screen at 800 px/s, Santa and the sleigh tumble in a spinning fall (rotation angle accelerates to ~720°/s) with
 ever-more-comical faces (portrait cycles: panic -> "oh no" -> dizzy). Lands with a bouncy snow poof (2 bounces).
 
 ### 9.3 Summary card ("GAME OVER!")
@@ -235,7 +235,7 @@ ever-more-comical faces (portrait cycles: panic -> "oh no" -> dizzy). Lands with
 - **Top-centre:** score (tilted, bold, bumps on change), multiplier badge `x3` and the chain timer as a shrinking ring/underline; `FEVER` replaces the badge when active.
 - **Top-right:** distance counter and pause button (min 32x32 logical px, inside safe inset).
 - Bottom area is deliberately empty to protect the flight band and popup space.
-- All HUD text uses the custom **Inkbolt** pixel display font (see [04 §7](04-RENDERING-VFX-STACKING.md)); no system fonts.
+- All HUD text uses the custom **Inkbolt** pixel display font (see [04 §7](04-RENDERING-AND-VFX.md)); no system fonts.
 
 ## 11. Character & animation design (Santa and reindeer)
 
@@ -276,4 +276,4 @@ Music, skins/unlocks, daily challenges, online leaderboards, multiple variation 
   avoid any resemblance to specific copyrighted holiday-special characters and do not use the name "Rudolph". Santa Claus, reindeer and
   sleigh as archetypes are public-domain folklore; our look (aviator-sunglasses Santa, chibi glowing-nose reindeer, wooden-and-gold sleigh) is original.
 - All music/SFX are synthesised in code; all art is procedural or generated + post-processed and tracked in the asset manifest with provenance.
-- Third-party libraries (pixelfx, sprite-stacking tools) are MIT; keep their `LICENSE`/`NOTICE.md` in `third_party/`.
+- Third-party libraries (pixelfx) are MIT; keep their `LICENSE`/`NOTICE.md` in `third_party/`.

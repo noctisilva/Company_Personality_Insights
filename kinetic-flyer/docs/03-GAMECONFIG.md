@@ -32,7 +32,7 @@ Deep merge; arrays replace (never concatenate); unknown keys are validation erro
 | `fx` | named fx recipes (provider + params), snow spray, sparkles, explosions, speed lines | fx/ |
 | `audio` | synth patches and sequencing, event bindings (usually via `juice`) | audio/ |
 | `text` | onomatopoeia lexicon and styles, HUD strings, game-over strings | font/ui |
-| `art` | atlas recipe ids, stack definitions, part rigs, backdrops, portraits, fal prompts | render/assets |
+| `art` | atlas recipe ids, sprite sets, part rigs, backdrops, portraits, fal prompts | render/assets |
 | `ui` | game-over card layout tokens, variation selector tile art | ui |
 
 ## 3. Worked example — variation #1 (`sled-reindeer`), abridged
@@ -113,7 +113,7 @@ Deep merge; arrays replace (never concatenate); unknown keys are validation erro
   },
 
   "pickups": [
-    { "id": "present",   "behavior": "static",   "shape": {"type":"circle","r":7},  "points": 100, "chain": 1, "art": "stack.present" },
+    { "id": "present",   "behavior": "static",   "shape": {"type":"circle","r":7},  "points": 100, "chain": 1, "art": "sprite.present" },
     { "id": "mistletoe", "behavior": "static",   "shape": {"type":"circle","r":6},  "points": 250, "chain": 2, "art": "sprite.mistletoe", "risk": true },
     { "id": "carrot",    "behavior": "bob",      "shape": {"type":"circle","r":7},  "points": 25,  "chain": 1, "art": "sprite.starCarrot",
       "effects": { "energy": 18, "event": "pickup.food" } },
@@ -129,7 +129,7 @@ Deep merge; arrays replace (never concatenate); unknown keys are validation erro
     { "id": "crane", "behavior": "craneTower", "tierMin": 1,
       "params": { "heightPx": [90, 200], "jibLengthPx": 70, "hook": { "cablePx": 40, "periodS": 2.2, "amplitudeDeg": 35 }, "beaconBlinkHzFar": 1, "beaconBlinkHzNear": 4 },
       "shapes": [ {"part":"tower","type":"aabb","w":16}, {"part":"jib","type":"aabb","w":70,"h":6}, {"part":"hook","type":"circle","r":6} ],
-      "art": { "tower": "sprite.craneLattice", "beacon": "stack.beacon", "hook": "sprite.craneHook" }, "grazePx": 9 },
+      "art": { "tower": "sprite.craneLattice", "beacon": "sprite.beacon", "hook": "sprite.craneHook" }, "grazePx": 9 },
     { "id": "birdFlock", "behavior": "flock", "tierMin": 0,
       "params": { "formation": "V", "count": [5, 7], "spacingPx": 14, "speedAgainstPxS": [40, 90], "lanes": 6, "bobPx": 12, "flapFps": 12 },
       "shapes": [ {"part":"bird","type":"aabb","w":8,"h":6,"perMember":true} ], "art": { "bird": "sprite.bird" }, "grazePx": 9 },
@@ -202,7 +202,7 @@ A variation reskins the whole feel by editing this table and the `fx`/`audio` bl
 ## 6. Art references in config
 
 Config never contains pixels. It references **art ids** resolved at boot by the asset resolver ([05](05-ASSETS-AND-AUDIO.md)):
-`sprite.*` (flat sprite or sheet), `stack.*` (sprite stack), `rig.*` (part rig: Santa), `portrait.*` (HUD/game-over faces), `bg.*` (parallax layers), `fx.*` (fx recipe).
+`sprite.*` (flat sprite or sheet), `rig.*` (part rig: Santa), `portrait.*` (HUD/game-over faces), `bg.*` (parallax layers), `fx.*` (fx recipe).
 Resolution order per id: **generated asset (if listed in the manifest and loads) -> procedural recipe -> magenta debug placeholder (dev) / blank (prod, logged)**.
 
 ## 7. Validation
@@ -227,7 +227,7 @@ Resolution order per id: **generated asset (if listed in the manifest and loads)
 1. Copy `content/variations/_template/` to `content/variations/<id>/`; set `meta.id`, `status: "stub"`.
 2. Choose models: `launch.model`, `flight.model`, `flow` wiring, `energy` label/portrait.
 3. Define palette ramps (<= 6 ramps, <= 32 colours total — the asset postprocess snaps to this).
-4. Author art recipes (or generate via fal, see [05](05-ASSETS-AND-AUDIO.md)) for: actor stack, companion, pickups, 2–4 hazards, parallax backdrop, 8 portraits.
+4. Author art recipes (or generate via fal, see [05](05-ASSETS-AND-AUDIO.md)) for: hero sleigh, companion, pickups, 2–4 hazards, parallax backdrop, 8 portraits.
 5. Define hazards/pickups (existing behaviours first; new behaviour = 1 file in `sim/behaviors`).
 6. Author 10–20 chunks; run `check-config` and the fairness solver.
 7. Fill the juice table (copy defaults, rename popups, swap sfx/fx ids).
