@@ -4,7 +4,7 @@ Architecture and design package for a landscape-first, web-to-mobile 2D endless 
 Momentum-driven launch (downhill run-up and ramp jump) feeds a one-touch endless flight with a hunger
 meter, a combo/fever economy and anime-pixel juice (cool aviator-shades Santa, chibi reindeer sidekick).
 
-> **Status: design only.** Nothing in this folder is executable. The repository root contains an unrelated
+> **Status: design plus one throwaway spike** (`spikes/sprite-stacking/`, a sprite-stacking prototype). The rest of this folder is not executable. The repository root contains an unrelated
 > legacy Java/JSP project; the game lives entirely under `kinetic-flyer/` so the two never collide.
 > The first code commit should be Milestone M0 in [`docs/07-ROADMAP.md`](docs/07-ROADMAP.md).
 

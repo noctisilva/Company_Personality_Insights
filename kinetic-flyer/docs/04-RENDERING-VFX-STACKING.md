@@ -137,6 +137,10 @@ In-plane roll of a *composited* baked frame (small angles ±35°) uses the **rot
 
 If `--normals` and `--emissive` strips are produced: emissive layers (beacon lamp, sleigh lantern, reindeer nose) render in an additive pass and glow with a 2-step dithered halo; normals allow a single fixed moon-light direction to tint top faces (pre-baked into yaw frames — zero runtime cost).
 
+### 5.5b Spike result (see `spikes/sprite-stacking/`)
+
+A working prototype validated the yaw-bake + rotsprite-roll approach (hole-free, one `drawImage` per stack) and produced a key rule: **stack hulls and props, billboard faces.** Heads (Santa with aviators, chibi reindeer) are flat 2D parts anchored to a projected voxel point so they stay readable and on-model; the stacked parts are sleigh, torso, reindeer body, presents and beacons.
+
 ### 5.6 Sleigh design brief (wooden-and-gold)
 
 Sleigh: ~40x22 px side-on, 20-layer stack: carved wooden hull (warm browns with grain pixels), gold trim and curled runners, crimson cushioned seat, front lantern (emissive), rear gift sack silhouette (separate prop), a hitch ring (hook point) at the front. Santa (aviator sunglasses on) is a separate **rig** drawn on top at the seat anchor so he can have secondary motion independent of the hull's baked rotation.
