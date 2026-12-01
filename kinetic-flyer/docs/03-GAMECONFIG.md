@@ -95,7 +95,7 @@ Deep merge; arrays replace (never concatenate); unknown keys are validation erro
     "diveKinetics": { "gain": 0.35, "timeConstantS": 1.2 },
     "pitch": { "maxDeg": 35, "spring": { "freqHz": 3.2, "damping": 1.0 } },
     "skim": { "speedBleedPerS": 0.25, "energyDrainMult": 3 },
-    "actorHitbox": { "type": "capsule", "w": 22, "h": 10, "anchor": "sleigh" }
+    "actorHitbox": { "type": "capsule", "w": 18, "h": 8, "anchor": "sleigh" }
   },
 
   "energy": {

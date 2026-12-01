@@ -30,7 +30,12 @@ Ship art will come from the procedural recipes / fal pipeline in [docs/05](docs/
 | [`docs/concept/reindeer.jpg`](docs/concept/reindeer.jpg) | **Current** kawaii chibi reindeer reference (4 poses) |
 | [`docs/concept/heroes.jpg`](docs/concept/heroes.jpg) | Sleigh and Santa (its reindeer is superseded by `reindeer.jpg`) |
 | [`docs/concept/portraits.jpg`](docs/concept/portraits.jpg) | Santa (9) expression set (its reindeer heads are superseded by `reindeer.jpg`) |
-| [`docs/concept/gameplay-mockup.jpg`](docs/concept/gameplay-mockup.jpg) | Landscape gameplay + HUD mockup |
+| [`docs/concept/launch-ramp.jpg`](docs/concept/launch-ramp.jpg) | STATE_LAUNCH: mountain run-up and ski-jump ramp (small-hero scale) |
+| [`docs/concept/catch-moment.jpg`](docs/concept/catch-moment.jpg) | STATE_CATCH: reins snap on the reindeer (small-hero scale) |
+| [`docs/concept/flying-hazards.jpg`](docs/concept/flying-hazards.jpg) | STATE_FLYING: crane, birds, storm cloud, pickups, CLOSE CALL! (small-hero scale) |
+| [`docs/concept/game-over-card.jpg`](docs/concept/game-over-card.jpg) | GAME OVER card with variation selector stub |
+| [`docs/concept/asset-sheet.jpg`](docs/concept/asset-sheet.jpg) | Backdrops, terrain, hazards, pickups, fx, UI and popups |
+| [`docs/concept/gameplay-mockup.jpg`](docs/concept/gameplay-mockup.jpg) | Earlier gameplay mockup (hero drawn too large; superseded for scale) |
 
 ## One-page summary
 

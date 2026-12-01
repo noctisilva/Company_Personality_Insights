@@ -11,7 +11,7 @@ Work is ordered by dependency and risk, not by calendar. Each milestone has exit
 | S3 | Slicer fidelity: four-view sheet -> slices -> our runtime renderer matches the reference viewer | Run `views_to_slices.py` on a hand-made sleigh; render in our `stackRender` | Visual parity at 16 yaw bins; manifest format fixed |
 | S4 | iOS/Android audio unlock + silent-switch behaviour in Safari and Capacitor WebViews | Minimal page with tap-to-start, synth beep, background/foreground | Documented working unlock sequence; decide if AVAudioSession plugin is needed |
 | S5 | Viewport scaling correctness on notched phones and 4:3 tablets in Capacitor | Test page with buffer sizing + safe-area probe + orientation lock | Integer scale, no blur, insets correct; finalise §6 algorithm |
-| S6 | Does the part-rig + verlet beard/hat read well at 480x270 at speed? | Throwaway sandbox of the Santa rig | Approve sunglasses/brow/mouth sizes (Santa) and head/eye proportions (chibi reindeer) before art lock |
+| S6 | Does the part-rig + verlet beard/hat read well at 480x270 at speed *at the small hero scale* (Santa+sleigh ~40x28 px, reindeer ~24x20 px)? Re-author the spike voxel recipes and billboard heads ~25% smaller. | Throwaway sandbox of the Santa rig | Approve sunglasses/brow/mouth sizes (Santa) and head/eye proportions (chibi reindeer) before art lock |
 
 ## 2. Milestones
 
@@ -60,6 +60,7 @@ PWA manifest + service worker; Capacitor iOS/Android builds with landscape lock,
 - Midnight-blue/indigo starry sky with >= 3 parallax star tiers, a glowing crescent moon, snowy mountain peaks in at least 2 parallax depths.
 - Foreground actors/pickups in saturated gold/crimson/neon and *always* readable against the backdrop at 1x and when moving at max speed.
 - Santa: always-on gold aviator sunglasses with mirrored lenses (never removed), confident mouth/brow expressions, trailing beard, floppy hat with lag; no bulging eyes — all visible at gameplay scale.
+- Hero scale: Santa-in-sleigh ~10% of frame height, team ~17% of frame width (Jetpack-Joyride-style small hero).
 - Reindeer: kawaii chibi per the reference style (wide head, cream face mask, wide-set dot eyes, big pink-lined floppy ears, short two-tine antlers, white-spotted tan body, fluffy tail and chest tuft) plus a small glowing red nose — reads as adorable at 26x22 px.
 - Squash/stretch on flap/bounce/launch (restrained on Santa, bigger on sleigh/reindeer); speed jitter at high velocity; speed lines at boosts.
 - Onomatopoeia: skewed, thick ink outline, gradient fill, bouncy entry.

@@ -18,8 +18,11 @@ config (see [03](03-GAMECONFIG.md)) and is expected to be tuned in playtests.
   screens get an *extended* buffer (max 648x360) filled with decorative parallax; nothing gameplay-critical is ever
   placed outside the centre action frame. See [02 §6](02-ARCHITECTURE.md).
 - Portrait: pause + full-screen "rotate your device" overlay.
-- Hero sprite scale: sleigh+Santa+reindeer team ~ 64 px long; pickups 10–16 px; hazards 16–120 px.
-  Sleigh gameplay hitbox is intentionally small (22x10) versus its ~40x22 sprite to keep deaths feeling fair.
+- **Character scale (Jetpack-Joyride-style small hero, lots of open sky):** the hero is *small* relative to the screen.
+  Santa-in-sleigh ~ **40x28 px (~10% of frame height)**, reindeer ~ **24x20 px (~7% of height)**, whole team including reins ~ **80 px (~17% of frame width)**.
+  Santa's head billboard ~ 12x14 px, reindeer head ~ 16x14 px. Pickups 8–14 px; hazards 16–120 px (cranes and storm clouds may be much larger than the hero).
+  Sleigh gameplay hitbox is intentionally small (18x8) versus its ~40x28 sprite to keep deaths feeling fair.
+  Concept art that shows a larger hero (`docs/concept/gameplay-mockup.jpg`, `heroes.jpg`) is superseded for scale by `launch-ramp.jpg`, `catch-moment.jpg` and `flying-hazards.jpg`.
 
 ## 3. State machine overview
 
@@ -248,7 +251,7 @@ ever-more-comical faces (portrait cycles: panic -> "oh no" -> dizzy). Lands with
 - Expressions (portrait set, all with sunglasses on): `smirk, grin, cheer, shout, determined, surprised (brows up, "!" lens), grit-sweat, dizzy (spiral lens), crashed (cracked lens, ink-black eye, still smirking)`.
 
 **Reindeer (kawaii chibi, modelled on the reference style: huge head, tiny body, cream face mask):**
-- **Proportions:** a *wide* round head (wider than it is tall, ~65% of total height), a small bean-shaped body, short stubby legs with dark hoof tips and a fluffy tail. Around 26x22 px in flight (vs. the sleigh at ~40x22). Outline: 1 px dark brown (not black) for a soft sticker look.
+- **Proportions:** a *wide* round head (wider than it is tall, ~65% of total height), a small bean-shaped body, short stubby legs with dark hoof tips and a fluffy tail. Around 24x20 px in flight (vs. the sleigh+Santa at ~40x28). Outline: 1 px dark brown (not black) for a soft sticker look.
 - **Face:** a **cream/white face mask** covering the lower two-thirds of the head with a tan forehead cap and a small tuft of fur between the antlers. **Wide-set round dark-dot eyes** (3x3 px with a 1 px white highlight, no eyelids, no lashes) set low on the mask for maximum cuteness, a tiny nose and a small "w"-shaped cat smile. Replace the black nose with a **small, glowing red nose** (additive 2-step halo, gentle pulse) so it stays a red-nosed reindeer.
 - **Ears:** large, rounded, pink-lined ears (the biggest silhouette feature after the head), drooping with a 2-link spring that flops on every flap and perks up when fed.
 - **Antlers:** small, short, dark-brown, two-tine branches (not tall or spiky) with a tiny sparkle at the tips; one wears a mini bell or ribbon.

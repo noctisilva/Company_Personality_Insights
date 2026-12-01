@@ -143,7 +143,7 @@ A working prototype validated the yaw-bake + rotsprite-roll approach (hole-free,
 
 ### 5.6 Sleigh design brief (wooden-and-gold)
 
-Sleigh: ~40x22 px side-on, 20-layer stack: carved wooden hull (warm browns with grain pixels), gold trim and curled runners, crimson cushioned seat, front lantern (emissive), rear gift sack silhouette (separate prop), a hitch ring (hook point) at the front. Santa (aviator sunglasses on) is a separate **rig** drawn on top at the seat anchor so he can have secondary motion independent of the hull's baked rotation.
+Sleigh: ~40x20 px hull (Santa adds ~8 px height, ~40x28 total), 20-layer stack: carved wooden hull (warm browns with grain pixels), gold trim and curled runners, crimson cushioned seat, front lantern (emissive), rear gift sack silhouette (separate prop), a hitch ring (hook point) at the front. Santa (aviator sunglasses on) is a separate **rig** drawn on top at the seat anchor so he can have secondary motion independent of the hull's baked rotation.
 
 ## 6. Character rigs (Santa and Reindeer)
 
