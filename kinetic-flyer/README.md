@@ -27,8 +27,9 @@ Ship art will come from the procedural recipes / fal pipeline in [docs/05](docs/
 
 | | |
 |---|---|
-| [`docs/concept/heroes.jpg`](docs/concept/heroes.jpg) | Sleigh, Santa and chibi reindeer |
-| [`docs/concept/portraits.jpg`](docs/concept/portraits.jpg) | Santa (9) and reindeer (5) expression sets |
+| [`docs/concept/reindeer.jpg`](docs/concept/reindeer.jpg) | **Current** kawaii chibi reindeer reference (4 poses) |
+| [`docs/concept/heroes.jpg`](docs/concept/heroes.jpg) | Sleigh and Santa (its reindeer is superseded by `reindeer.jpg`) |
+| [`docs/concept/portraits.jpg`](docs/concept/portraits.jpg) | Santa (9) expression set (its reindeer heads are superseded by `reindeer.jpg`) |
 | [`docs/concept/gameplay-mockup.jpg`](docs/concept/gameplay-mockup.jpg) | Landscape gameplay + HUD mockup |
 
 ## One-page summary

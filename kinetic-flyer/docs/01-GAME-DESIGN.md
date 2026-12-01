@@ -247,12 +247,14 @@ ever-more-comical faces (portrait cycles: panic -> "oh no" -> dizzy). Lands with
 - Speed jitter: above ~330 px/s the sleigh and Santa get +/-1 px per-frame offset (deterministic, seeded); Santa leans into the wind (hat and beard streaming flat).
 - Expressions (portrait set, all with sunglasses on): `smirk, grin, cheer, shout, determined, surprised (brows up, "!" lens), grit-sweat, dizzy (spiral lens), crashed (cracked lens, ink-black eye, still smirking)`.
 
-**Reindeer (chibi):**
-- **Proportions:** roughly 2-heads-tall: an oversized round head (~60% of body height), a tiny rounded body, short stubby legs and a puffy tail tuft. About 24x22 px in flight (vs. Santa's sleigh at ~40x22).
-- **Face:** large soft eyes (2x3 px dark ovals with a 1 px white highlight dot and a lighter lower rim), tiny blush cheeks (2 px pink), a small muzzle with a **big glowing red nose** (additive glow circle with a 2-step pixel halo that pulses), tiny smile; fluffy cream-coloured chest/cheek tuft.
-- Antlers: short, slightly rounded and sparkly-tipped (not spiky), with a tiny bell or ribbon on one antler; fluffy mane tuft (2-link spring).
-- Animation: bouncy 4-frame gallop with ears flopping (2-link spring), chewing 2-frame (puffed cheeks), sparkly eyes when fed, wobbly-lip sad face and sweat drops when low on energy (with a worried "~" brow), blushing cute pant (tiny tongue only here) when exhausted, and a determined little zoom pose in the retreat (comic puff-cloud trail).
-- Portrait states (32x32): `happy, chewing, worried, exhausted, retreat`.
+**Reindeer (kawaii chibi, modelled on the reference style: huge head, tiny body, cream face mask):**
+- **Proportions:** a *wide* round head (wider than it is tall, ~65% of total height), a small bean-shaped body, short stubby legs with dark hoof tips and a fluffy tail. Around 26x22 px in flight (vs. the sleigh at ~40x22). Outline: 1 px dark brown (not black) for a soft sticker look.
+- **Face:** a **cream/white face mask** covering the lower two-thirds of the head with a tan forehead cap and a small tuft of fur between the antlers. **Wide-set round dark-dot eyes** (3x3 px with a 1 px white highlight, no eyelids, no lashes) set low on the mask for maximum cuteness, a tiny nose and a small "w"-shaped cat smile. Replace the black nose with a **small, glowing red nose** (additive 2-step halo, gentle pulse) so it stays a red-nosed reindeer.
+- **Ears:** large, rounded, pink-lined ears (the biggest silhouette feature after the head), drooping with a 2-link spring that flops on every flap and perks up when fed.
+- **Antlers:** small, short, dark-brown, two-tine branches (not tall or spiky) with a tiny sparkle at the tips; one wears a mini bell or ribbon.
+- **Body:** warm tan coat with **white spots on the back**, a **fluffy cream chest tuft** and a puffy cream-tipped tail. In flight the legs tuck into a 4-frame bouncy "swim-gallop" with the hoof tips visible.
+- Animation: bouncy gallop with floppy ears, chewing 2-frame (puffed cheeks), sparkly eyes when fed, a wobbly "~" mouth and sweat drops when low on energy, a puffed-cheek exhausted pant (tiny tongue only here) and a determined little zoom pose in the retreat (comic puff-cloud trail).
+- Portrait states (32x32, always the head and chest tuft): `happy, chewing, worried, exhausted, retreat`.
 
 ## 12. Meta: persistence and settings
 

@@ -60,7 +60,7 @@ PWA manifest + service worker; Capacitor iOS/Android builds with landscape lock,
 - Midnight-blue/indigo starry sky with >= 3 parallax star tiers, a glowing crescent moon, snowy mountain peaks in at least 2 parallax depths.
 - Foreground actors/pickups in saturated gold/crimson/neon and *always* readable against the backdrop at 1x and when moving at max speed.
 - Santa: always-on gold aviator sunglasses with mirrored lenses (never removed), confident mouth/brow expressions, trailing beard, floppy hat with lag; no bulging eyes — all visible at gameplay scale.
-- Reindeer: cute chibi proportions (oversized head, tiny body), soft shiny eyes, blush, glowing red nose, short sparkly antlers — reads as adorable at 24x22 px.
+- Reindeer: kawaii chibi per the reference style (wide head, cream face mask, wide-set dot eyes, big pink-lined floppy ears, short two-tine antlers, white-spotted tan body, fluffy tail and chest tuft) plus a small glowing red nose — reads as adorable at 26x22 px.
 - Squash/stretch on flap/bounce/launch (restrained on Santa, bigger on sleigh/reindeer); speed jitter at high velocity; speed lines at boosts.
 - Onomatopoeia: skewed, thick ink outline, gradient fill, bouncy entry.
 - No generic sci-fi or cloned fonts anywhere on screen.
